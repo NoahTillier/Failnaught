@@ -1,13 +1,13 @@
 /*pomodoro-styles.css*/
 #time-text{
     margin : 0.5rem;
-    font-size: 66cqh;
+    font-size: 5rem;
 }
 
-#start{
+.start{
     background-color: #5E9B78;
 }
 
-#stop{
+.stop{
     background-color: #C74359;
 }
