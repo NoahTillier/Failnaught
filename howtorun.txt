@@ -1,0 +1,4 @@
+A VENV has its own python interpreter and allows you to install your own packages with pip. You avoid corrupting the system python by working within the venv. Venvs are local to a directory. To start a new venv, use "sudo apt install python3-full python3-venv". Once all packages are updated, use the command "python3 -m venv venv".
+ - To install requirements from a requirements.txt file, use "pip install -r requirements.txt"
+ - To activate the VENV which has installed the requirements, use "source venv/bin/activate"
+ - To deactivate the VENV which has installed the requirements, use "deactivate"
