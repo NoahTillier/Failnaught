@@ -1,16 +1,40 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+import sqlite3
 
+#implicitly creates sessions.db if none exists
+con = sqlite3.connect("sessions.db")
+cur = con.cursor()
 
-class Item(BaseModel):
-    name: str
-    description: str | None = None
-    price: float
-    tax: float | None = None
+#creates a table if none exists
+sql = (
+    "CREATE TABLE IF NOT EXISTS sessions ("
+	"id INTEGER PRIMARY KEY AUTOINCREMENT,"
+	"start REAL,"
+	"endtime REAL,"
+	"startenergy INTEGER,"
+	"endenergy INTEGER,"
+	"focusdepth INTEGER,"
+	"status INTEGER DEFAULT 0,"
+    "topic TEXT"
+	");"
+)
+	
+#executes the code
+cur.execute(sql)
+con.commit()
+con.close()
+
 
 
 app = FastAPI()
-
+@app.post("/start")
+async def start():
+    insert = (
+        "INSERT INTO sessions (startenergy, start) "
+	    "VALUES (?, julianday('now'));"
+    ) 
+	
 
 @app.post("/items/")
 async def create_item(item: Item):
