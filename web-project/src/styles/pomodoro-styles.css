@@ -5,13 +5,22 @@
 }
 
 .start{
-    background-color: #5E9B78;
+    border-color : #f2631f; 
+    border-width : 0.125rem;
+    border : solid;
+    color : #f2631f;
 }
 
 .stop{
-    background-color: #C74359;
+    border-color : #f2631f; 
+    border-width : 0.125rem;
+    border : solid;
+    color : #f2631f;
 }
 
 .pause{
-    background-color: #D99432;
+    border-color : #f2631f; 
+    border-width : 0.125rem;
+    border : solid;
+    color : #f2631f;
 }
