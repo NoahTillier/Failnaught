@@ -22,19 +22,67 @@ sql = (
 	
 #executes the code
 cur.execute(sql)
+
+#creates a unique index for status validation
+cur.execute("""
+    CREATE UNIQUE INDEX IF NOT EXISTS one_active_session
+    ON sessions(status)
+    WHERE status = 0;
+""")
+
 con.commit()
 con.close()
 
-
+class Init(BaseModel):
+    startTime : int
+    startEnergy : int
+    topic : str | None = None
 
 app = FastAPI()
-@app.post("/start")
-async def start():
-    insert = (
-        "INSERT INTO sessions (startenergy, start) "
-	    "VALUES (?, julianday('now'));"
-    ) 
-	
+
+@app.post("/start/")
+def start(init : Init):
+    con = sqlite3.connect("sessions.db")
+
+    try :
+        cur = con.cursor()
+
+        #function to check that there are no started sessions
+        statfun = (
+            "SELECT 1 FROM sessions "
+            "WHERE status = 0 LIMIT 1;"
+        )
+
+        res = cur.execute(statfun)
+        if res.fetchone() is not None :
+            raise HTTPException(
+                status_code=409,
+                detail="A session is already active."
+            )
+        
+        #the start function
+        insert = (
+            "INSERT INTO sessions (start, startenergy, topic)"
+	        "VALUES (?, ?, ?);"
+        )
+
+        cur.execute(
+            insert, 
+            (init.startTime, init.startEnergy, init.topic)
+        )
+    
+        con.commit()
+
+        return {"id", cur.lastrowid}
+    except sqlite3.IntegrityError:
+        con.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="A session is already active."
+        )
+    finally:
+        con.close()
+
 
 @app.post("/items/")
 async def create_item(item: Item):
