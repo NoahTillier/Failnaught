@@ -1,0 +1,26 @@
+/*pomodoro-styles.css*/
+#time-text{
+    margin : 0.5rem;
+    font-size: 5rem;
+}
+
+.start{
+    border-color : #f2631f; 
+    border-width : 0.125rem;
+    border : solid;
+    color : #f2631f;
+}
+
+.stop{
+    border-color : #f2631f; 
+    border-width : 0.125rem;
+    border : solid;
+    color : #f2631f;
+}
+
+.pause{
+    border-color : #f2631f; 
+    border-width : 0.125rem;
+    border : solid;
+    color : #f2631f;
+}
