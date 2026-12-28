@@ -24,3 +24,59 @@
     border : solid;
     color : #f2631f;
 }
+
+#getStartEnergy{
+    background-color:  #49070e;
+    color : #f1f5f8;
+    border-color : #f2631f;
+}
+
+.number-wheel{
+    display: flex;
+    gap: 10px;
+    width: 300px;
+    overflow-x: auto;
+
+    scroll-padding-inline: 110px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+    cursor: grab;
+    user-select: none;
+}
+
+.number-wheel::-webkit-scrollbar {
+    display: none; /* Chrome, Edge, Safari */
+}
+
+.number-wheel::before,
+.number-wheel::after {
+    content: "";
+    flex: 0 0 110px;
+}
+
+.number-wheel:active {
+    cursor: grabbing;
+}
+
+.number-wheel div {
+    flex: 0 0 80px;
+    text-align: center;
+    font-size: 2rem;
+    padding: 20px 0;
+    opacity: 0.4;
+    transition: opacity 0.2s, transform 0.2s;
+
+    scroll-snap-align: center;
+}
+
+.number-wheel div.active {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+.number-wheel:focus {
+    outline : none;
+}

@@ -1,8 +1,10 @@
+#main.py
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import sqlite3
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
+from sessions import router as sessions_router
 
 #implicitly creates sessions.db if none exists
 DB_PATH = Path(__file__).resolve().parent / "sessions.db"
@@ -36,55 +38,10 @@ cur.execute("""
 con.commit()
 con.close()
 
-class Init(BaseModel):
-    startTime : int
-    startEnergy : int
-    topic : str | None = None
 
 app = FastAPI()
+app.include_router(sessions_router)
 
-@app.post("/start/")
-def start(init : Init):
-    con = sqlite3.connect(DB_PATH)
-
-    try :
-        cur = con.cursor()
-
-        #function to check that there are no started sessions
-        statfun = (
-            "SELECT 1 FROM sessions "
-            "WHERE status = 0 LIMIT 1;"
-        )
-
-        res = cur.execute(statfun)
-        if res.fetchone() is not None :
-            raise HTTPException(
-                status_code=409,
-                detail="A session is already active."
-            )
-        
-        #the start function
-        insert = (
-            "INSERT INTO sessions (start, startenergy, topic)"
-	        "VALUES (?, ?, ?);"
-        )
-
-        cur.execute(
-            insert, 
-            (init.startTime, init.startEnergy, init.topic)
-        )
-    
-        con.commit()
-
-        return {"id" : cur.lastrowid}
-    except sqlite3.IntegrityError:
-        con.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="A session is already active."
-        )
-    finally:
-        con.close()
 
 app.mount(
     "/", 
