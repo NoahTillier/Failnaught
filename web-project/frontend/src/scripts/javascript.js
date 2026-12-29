@@ -7,11 +7,6 @@ let closest = 5;
 const display = document.querySelector("#time-text");
 const getStartEnergy = document.querySelector("#getStartEnergy");
 
-const submitStartEnergy = document.querySelector("#getStartEnergy > div.column-container > button");
-submitStartEnergy.addEventListener("click", ()=>{
-    getStartEnergy.close();
-});
-
 getStartEnergy.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
         e.preventDefault();
@@ -114,12 +109,24 @@ wheel.addEventListener("keydown", (e) => {
     closest = numbers[next].textContent;
 });
 
-async function start(){
-    if(!paused){
-        startTime = Date.now();
-        //creates a pop-up to enter startEnergy
+function getStartEnergyFunction(){
+    return new Promise((resolve) => {
         getStartEnergy.showModal();
         wheel.focus();
+
+        const submitStartEnergy = document.querySelector("#getStartEnergy > div.column-container > button");
+        submitStartEnergy.addEventListener("click", ()=>{
+            getStartEnergy.close();
+            resolve(closest);
+        }, { once : true });
+    })
+}
+
+async function start(){
+    if(!paused){
+        //creates a pop-up to enter startEnergy
+        const input = await getStartEnergyFunction();
+        startTime = Date.now();
         const response = await fetch("http://127.0.0.1:8000/start/", {
             method: "POST",
             headers: {
@@ -127,7 +134,7 @@ async function start(){
             },
             body: JSON.stringify({
                 startTime: startTime,
-                startEnergy: closest,
+                startEnergy: input,
                 topic: "X"
             })
         });

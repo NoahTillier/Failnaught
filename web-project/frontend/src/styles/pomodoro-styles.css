@@ -80,3 +80,10 @@
 .number-wheel:focus {
     outline : none;
 }
+
+#submitStartEnergy {
+    /*background-color: #49070e;*/
+    color : #f2631f;
+    border-color : #f2631f;
+    border : solid;
+}
