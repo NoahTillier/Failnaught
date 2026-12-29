@@ -21,7 +21,8 @@ sql = (
 	"endenergy INTEGER,"
 	"focusdepth INTEGER,"
 	"status INTEGER DEFAULT 0,"
-    "topic TEXT"
+    "topic TEXT,"
+    "pauseTime REAL"
 	");"
 )
 	
