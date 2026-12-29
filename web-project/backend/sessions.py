@@ -62,7 +62,7 @@ def start(init : Init):
         con.close()
 
 @router.patch("/stop/")
-def pause(close : Commit):
+def stop(close : Commit):
     con = sqlite3.connect(DB_PATH)
     try :
         cur = con.cursor()
