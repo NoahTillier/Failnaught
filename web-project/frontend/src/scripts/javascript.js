@@ -1,18 +1,11 @@
 let startTime = Date.now();
 let pausedTime = 0;
+let totalTimePause = 0;
 let intervalID = -1;
 let paused = false;
-let closest = 5;
+let selection = 5;
 
 const display = document.querySelector("#time-text");
-const getStartEnergy = document.querySelector("#getStartEnergy");
-
-getStartEnergy.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-        e.preventDefault();
-        submitStartEnergy.click();
-    }
-})
 
 const startButton = document.querySelector(".start");
 startButton.addEventListener("click", () => {
@@ -34,6 +27,15 @@ const stopButton = document.querySelector(".stop");
 stopButton.addEventListener("click", () => {
     stop();
 });
+
+const getStartEnergy = document.querySelector("#getStartEnergy");
+
+getStartEnergy.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        submitStartEnergy.click();
+    }
+})
 
 const wheel = document.querySelector("#wheel");
 wheel.addEventListener("scroll", () => {
@@ -58,7 +60,7 @@ wheel.addEventListener("scroll", () => {
         number.classList.toggle("active", number === closest);
     })
     
-    closest = closest.textContent;
+    selection = closest.textContent;
 });
 
 dragging = false;
@@ -94,7 +96,7 @@ wheel.addEventListener("keydown", (e) => {
  
     const numbers = [...wheel.children];
     const current = numbers.findIndex(
-        number => number.textContent === closest
+        number => number.textContent === selection
     );
  
     const direction = ["arrowright", "d"].includes(key) ? 1 : -1;
@@ -106,7 +108,7 @@ wheel.addEventListener("keydown", (e) => {
         inline: "center"
     });
  
-    closest = numbers[next].textContent;
+    selection = numbers[next].textContent;
 });
 
 function getStartEnergyFunction(){
@@ -117,7 +119,7 @@ function getStartEnergyFunction(){
         const submitStartEnergy = document.querySelector("#getStartEnergy > div.column-container > button");
         submitStartEnergy.addEventListener("click", ()=>{
             getStartEnergy.close();
-            resolve(closest);
+            resolve(selection);
         }, { once : true });
     })
 }
@@ -126,6 +128,7 @@ async function start(){
     if(!paused){
         //creates a pop-up to enter startEnergy
         const input = await getStartEnergyFunction();
+        console.log(input);
         startTime = Date.now();
         const response = await fetch("http://127.0.0.1:8000/start/", {
             method: "POST",
@@ -143,6 +146,7 @@ async function start(){
     }else{
         //Date.now() - pausedTime is the elapsed pause time.
         console.log(pausedTime - Date.now());
+        totalTimePause += Date.now() - pausedTime;
         //we need to add the elapsed pause time (increase startTime).
         startTime = startTime - pausedTime + Date.now();
         paused = false;
@@ -162,8 +166,27 @@ function pause(){
     intervalID = -1;
 }
 
-function stop(){
+async function stop(){
     clearInterval(intervalID);
+    //used to ensure users who end their session after pausing 
+    //preserve the correct time paused
+    if(paused){
+        totalTimePause += Date.now() - pausedTime; 
+    }
+    const response = await fetch("http://127.0.0.1:8000/stop/", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                endTime : Date.now(),
+                endEnergy : 5,
+                focusDepth : 4,
+                pauseTime : totalTimePause
+            })
+        });
+    const data = await response.json();
+    console.log(data.id);
     intervalID = -1;
     display.textContent = "00:00:00";
     if(!paused){
