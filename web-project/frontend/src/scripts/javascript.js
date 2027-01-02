@@ -3,7 +3,7 @@ let pausedTime = 0;
 let totalTimePause = 0;
 let intervalID = -1;
 let paused = false;
-let selection = 5;
+let selections = {};
 
 const display = document.querySelector("#time-text");
 
@@ -29,6 +29,7 @@ stopButton.addEventListener("click", () => {
 });
 
 const getStartEnergy = document.querySelector("#getStartEnergy");
+const getEndEnergy = document.querySelector("#getEndEnergy");
 
 getStartEnergy.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
@@ -37,90 +38,117 @@ getStartEnergy.addEventListener("keydown", (e) => {
     }
 })
 
-const wheel = document.querySelector("#wheel");
-wheel.addEventListener("scroll", () => {
-    const numbers = [...wheel.children];
+getEndEnergy.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        submitStartEnergy.click();
+    }
+})
 
-    const center = wheel.scrollLeft + wheel.clientWidth / 2;
+document.querySelectorAll(".number-wheel").forEach(wheel => {
+    wheel.addEventListener("scroll", () => {
+        const numbers = [...wheel.children];
 
-    let closest = numbers[0];
-    let minDistance = Infinity;
+        const wheelRect = wheel.getBoundingClientRect();
+        const center = wheelRect.left + wheelRect.width / 2;
 
-    numbers.forEach(number => {
-        const numberCenter = number.offsetLeft + number.offsetWidth / 2;
-        const distance = Math.abs(center - numberCenter);
+        let closest = numbers[0];
+        let minDistance = Infinity;
 
-        if (distance < minDistance) {
-            minDistance = distance;
-            closest = number;
-        }
-    });
+        numbers.forEach(number => {
+            const numberRect = number.getBoundingClientRect();
+            const numberCenter = numberRect.left + numberRect.width / 2;
+            const distance = Math.abs(center - numberCenter);
 
-    numbers.forEach(number => {
-        number.classList.toggle("active", number === closest);
-    })
+            if (distance < minDistance) {
+                minDistance = distance;
+                closest = number;
+            }
+        });
+
+        numbers.forEach(number => {
+            number.classList.toggle("active", number === closest);
+        })
     
-    selection = closest.textContent;
-});
-
-dragging = false;
-
-wheel.addEventListener("pointerdown", (e) => {
-    dragging = true;
-    startX = e.clientX;
-    startScroll = wheel.scrollLeft;
-
-    wheel.setPointerCapture(e.pointerId);
-});
-
-wheel.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-
-    const distance = e.clientX - startX;
-    wheel.scrollLeft = startScroll - distance;
-});
-
-wheel.addEventListener("pointerup", () => {
-    dragging = false;
-});
-
-wheel.addEventListener("pointercancel", () => {
-    dragging = false;
-});
-
-wheel.addEventListener("keydown", (e) => {
-    const key = e.key.toLowerCase();
-    if (!["arrowleft", "arrowright", "a", "d"].includes(key)) return;
-
-    e.preventDefault();
- 
-    const numbers = [...wheel.children];
-    const current = numbers.findIndex(
-        number => number.textContent === selection
-    );
- 
-    const direction = ["arrowright", "d"].includes(key) ? 1 : -1;
-    const next = Math.max(0, Math.min(numbers.length-1, current + direction));
- 
-    numbers[next].scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center"
+        selections[wheel.id] = closest.textContent;
     });
+
+    dragging = false;
+
+    wheel.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startScroll = wheel.scrollLeft;
+
+        wheel.setPointerCapture(e.pointerId);
+    });
+
+    wheel.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+
+        const distance = e.clientX - startX;
+        wheel.scrollLeft = startScroll - distance;
+    });
+
+    wheel.addEventListener("pointerup", () => {
+        dragging = false;
+    });
+
+    wheel.addEventListener("pointercancel", () => {
+        dragging = false;
+    });
+
+    wheel.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        if (!["arrowleft", "arrowright", "a", "d"].includes(key)) return;
+
+        e.preventDefault();
  
-    selection = numbers[next].textContent;
-});
+        const numbers = [...wheel.children];
+        const current = numbers.findIndex(
+            number => number.textContent === selections[wheel.id]
+        );
+ 
+        const direction = ["arrowright", "d"].includes(key) ? 1 : -1;
+        const next = Math.max(0, Math.min(numbers.length-1, current + direction));
+ 
+        numbers[next].scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "center"
+        });
+ 
+        selections[wheel.id] = numbers[next].textContent;
+    });
+})
+
+const startWheel = document.querySelector("#startWheel");
+const endWheel = document.querySelector("#endWheel");
+const focusWheel = document.querySelector("#focusWheel");
 
 function getStartEnergyFunction(){
     return new Promise((resolve) => {
         getStartEnergy.showModal();
-        wheel.focus();
+        startWheel.focus();
 
         const submitStartEnergy = document.querySelector("#getStartEnergy > div.column-container > button");
         submitStartEnergy.addEventListener("click", ()=>{
             getStartEnergy.close();
-            resolve(selection);
+            resolve(selections["startWheel"]);
         }, { once : true });
+    })
+}
+
+function getEndEnergyFunction(){
+    return new Promise((resolve) => {
+        getEndEnergy.showModal();
+        endWheel.focus();
+
+        const submitEndEnergy = document.querySelector("#getEndEnergy > div.column-container > button");
+        submitEndEnergy.addEventListener("click", ()=> {
+            getEndEnergy.close();
+            resolve([selections["endWheel"], selections["focusWheel"]]);
+        }, { once : true});
     })
 }
 
@@ -168,10 +196,12 @@ function pause(){
 
 async function stop(){
     clearInterval(intervalID);
+    endTime = Date.now();
+    const input = await getEndEnergyFunction();
     //used to ensure users who end their session after pausing 
     //preserve the correct time paused
     if(paused){
-        totalTimePause += Date.now() - pausedTime; 
+        totalTimePause += endTime - pausedTime; 
     }
     const response = await fetch("http://127.0.0.1:8000/stop/", {
             method: "PATCH",
@@ -179,9 +209,9 @@ async function stop(){
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                endTime : Date.now(),
-                endEnergy : 5,
-                focusDepth : 4,
+                endTime : endTime,
+                endEnergy : input[0],
+                focusDepth : input[1],
                 pauseTime : totalTimePause
             })
         });

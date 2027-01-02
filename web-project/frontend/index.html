@@ -33,7 +33,7 @@
         <dialog id="getStartEnergy">
             <div class = "column-container">
                 <h2>Enter your start energy</h2>
-                <div class="number-wheel" id="wheel" tabindex="0">
+                <div class="number-wheel" id="startWheel" tabindex="0">
                     <div>1</div>
                     <div>2</div>
                     <div>3</div>
@@ -48,7 +48,40 @@
                 <button id = "submitStartEnergy">Enter</button>
             </div>
         </dialog>
+        <dialog id="getEndEnergy">
+            <div class = "column-container">
+                <h2>Enter the following:</h2>
+                <div class = "row-container">
+                    <div class = "column-container">
+                        <h2>End energy:</h2>
+                        <h2>Focus depth:</h2>
+                    </div>
+                    <div class = "column-container">
+                        <div class="number-wheel" id="endWheel" tabindex="0">
+                    <div>1</div>
+                    <div>2</div>
+                    <div>3</div>
+                    <div>4</div>
+                    <div>5</div>
+                    <div>6</div>
+                    <div>7</div>
+                    <div>8</div>
+                    <div>9</div>
+                    <div>10</div>
+                    </div>
 
+                    <div class = "number-wheel" id="focusWheel" tabindex="0">
+                    <div>1</div>
+                    <div>2</div>
+                    <div>3</div>
+                    <div>4</div>
+                    <div>5</div>
+                    </div>
+                    </div>
+                </div>
+                <button id = "submitEndEnergy">Enter</button>
+            </div>
+        </dialog>
         <script src="./src/scripts/javascript.js?v=2"></script>
     </body>
 </html>
